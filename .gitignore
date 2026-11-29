@@ -1,0 +1,16 @@
+.DS_Store
+dist/
+docs/implementation-plan.md
+开源项目调研与实现方案.md
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+runs/
+checkpoints/
+*.pem
+*.key
+mp.json
+*.log
+.collect.lock
