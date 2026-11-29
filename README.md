@@ -21,7 +21,7 @@
 
 从 [最新发布版本](https://github.com/kkkk-rapper/wechat-article-catalog/releases/latest) 下载 `wechat-article-catalog.zip`。
 
-仓库目前为私有；接收者需要仓库访问权限，或由仓库所有者直接发送 ZIP。分发的安装包不包含原始名单、采集结果或微信登录态。
+仓库已公开，无需登录 GitHub 即可查看说明和下载安装包，也可直接向他人分享仓库或发布页链接。分发的安装包不包含原始名单、采集结果或微信登录态。
 
 解压 `wechat-article-catalog.zip`。将其中完整的 `wechat-article-catalog` 文件夹放入你的 AI 助手使用的 skills 目录，保留 `SKILL.md`、`scripts/`、`references/` 等相对结构。Codex 本地技能通常可放在 `~/.codex/skills/wechat-article-catalog/`；也可直接让助手读取解压目录内的 `SKILL.md`。
 
