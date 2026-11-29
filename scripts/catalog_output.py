@@ -42,9 +42,15 @@ def export_run(out, config, states):
     # Persist all accounts before derived exports, including accounts not attempted yet.
     write_json(out/'progress.json', states)
     rows, exceptions, coverage = [], [], []
-    for state in states:
+    for index, state in enumerate(states, start=1):
         matched = [a for a in state.get('articles', []) if in_window(a, window)]
         usable = [a for a in matched if a['url'] and a['title'] and 'account_mismatch' not in a['issues']]
+        usable.sort(key=lambda x: (x['published_ts'], x['id']))
+        # Separate account tables keep the user's deliverable to exactly three columns.
+        name = ''.join(c if c.isalnum() or c in ('-', '_') else '_' for c in state['name'])[:70] or 'account'
+        table = f'tables/{index:02d}_{name}_{config["start"]}_{config["end"]}.csv'
+        write_csv(out/table, ['文章标题', '发布时间', '文章链接'],
+                  [[a['title'], a['published_at'], a['url']] for a in usable])
         rows.extend(usable)
         exceptions.extend(a for a in state.get('articles', []) if a['issues'] or not a.get('seen_this_pass', True))
         coverage.append({'name': state['name'], 'biz': state.get('biz', ''),
@@ -52,7 +58,8 @@ def export_run(out, config, states):
             'known_articles': len(state.get('articles', [])), 'pages': len(state.get('pages', [])),
             'issue_count': state.get('issue_count', 0),
             'previous_only': sum(not x.get('seen_this_pass', True) for x in state.get('articles', [])),
-            'head_verified': state.get('head_verified', False), 'fallbacks': state.get('fallbacks', [])})
+            'head_verified': state.get('head_verified', False), 'fallbacks': state.get('fallbacks', []),
+            'table': table})
     rows.sort(key=lambda x: (x['account'], x['published_ts'], x['id']))
     closed = datetime.now(TZ).timestamp() >= window[1]
     all_complete = bool(coverage) and all(x['status'] == 'complete_visible' for x in coverage)

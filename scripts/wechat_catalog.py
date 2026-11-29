@@ -113,7 +113,9 @@ def collect(args, requested):
                 break
         report = export_run(out, config, states)
         print(json.dumps({'articles': report['article_count'], 'all_visible_complete': report['all_visible_complete'],
-                          'absolute_completeness_proven': False, 'out': str(out)}, ensure_ascii=False))
+                          'absolute_completeness_proven': False,
+                          'tables': [str(out/a['table']) for a in report['accounts']],
+                          'out': str(out)}, ensure_ascii=False))
         return 0 if report['all_visible_complete'] and report['period_closed'] else 2
     finally:
         (out/'.collect.lock').unlink(missing_ok=True)

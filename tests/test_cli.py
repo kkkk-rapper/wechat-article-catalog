@@ -95,11 +95,20 @@ class CLITests(unittest.TestCase):
             report = json.loads((out/'report.json').read_text())
             self.assertEqual([r['status'] for r in report['accounts']], ['complete_visible', 'unresolved'])
             self.assertFalse(report['all_visible_complete'])
+            table = out / report['accounts'][0]['table']
+            with table.open(encoding='utf-8-sig', newline='') as f:
+                reader = csv.DictReader(f)
+                self.assertEqual(reader.fieldnames, ['文章标题', '发布时间', '文章链接'])
+                self.assertEqual(list(reader), [{k:r[k] for k in reader.fieldnames} for r in rows])
+            with (out/report['accounts'][1]['table']).open(encoding='utf-8-sig', newline='') as f:
+                self.assertEqual(list(csv.DictReader(f)), [])
             for p in out.rglob('*'):
                 if p.is_file(): self.assertNotIn('SECRET', p.read_text())
             again = subprocess.run(command + ['--resume'], text=True, capture_output=True)
             self.assertEqual(again.returncode, 2, again.stderr)
             self.assertEqual(len(json.loads((out/'articles.json').read_text())), 2)
+            with table.open(encoding='utf-8-sig', newline='') as f:
+                self.assertEqual(len(list(csv.DictReader(f))), 2)
             refused = subprocess.run(command, text=True, capture_output=True)
             self.assertEqual(refused.returncode, 3)
 
